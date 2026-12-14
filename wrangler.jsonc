@@ -6,9 +6,10 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 
-  // Your app's public URL. The shared secret is NOT set here: run `npx wrangler secret put SHARED_SECRET`
+  // ORIGIN_URL (your app's public URL) and SHARED_SECRET are NOT set here: they are secrets, so the
+  // Deploy to Cloudflare setup page asks for them and later builds never overwrite them.
+  // Manual deploy: `npx wrangler secret put ORIGIN_URL` and `npx wrangler secret put SHARED_SECRET`.
   "vars": {
-    "ORIGIN_URL": "https://your-telegram-stremio-app.example.com",
     "LOG_LEVEL": "2"
   },
 

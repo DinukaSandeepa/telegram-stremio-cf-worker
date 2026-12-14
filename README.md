@@ -67,7 +67,6 @@ You need a Cloudflare account on the **Workers Paid plan** (see above). Pick one
    - **ORIGIN_URL:** your app's public URL, the same as **Settings → Base URL** in the app (no trailing slash).
    - **SHARED_SECRET:** a long random value, for example from `openssl rand -hex 32` (or any password
      generator). Keep it for the next step.
-   - **LOG_LEVEL:** leave at `2`.
 
    The two Durable Objects (`BOT`, `CONFIG`) are created for you.
 3. Click **Create and deploy**. When it finishes, the dashboard shows the Worker URL, like
@@ -75,12 +74,14 @@ You need a Cloudflare account on the **Workers Paid plan** (see above). Pick one
    "Telegram-Stremio Cloudflare streaming Worker is running".
 4. Connect the app as in step 4 of the manual deploy below.
 
-To change `ORIGIN_URL` or `LOG_LEVEL` later, edit `wrangler.jsonc` in your copy of the repo and push
-(a value changed only in the dashboard is replaced on the next build). Change the secret under
-**Workers & Pages → your Worker → Settings → Variables and Secrets**.
+To change `ORIGIN_URL` or `SHARED_SECRET` later, use **Workers & Pages → your Worker → Settings →
+Variables and Secrets**. To change `LOG_LEVEL`, edit `wrangler.jsonc` in your copy of the repo and push.
 
-If the build fails with an error about `cpu_ms` / CPU limits, your account is on the Free plan:
-upgrade to Workers Paid (streams can't play on Free anyway).
+If the build fails with **"CPU limits are not supported for the Free plan"**, your account is on the
+Workers Free plan. Upgrade to Workers Paid at **Workers & Pages → Plans** and retry the build
+(**your Worker → Deployments → Retry build**, or push any commit to your copy). Deleting the
+`limits` block would let the deploy pass on Free, but streams would not play: on Free both the
+Worker and its Durable Objects get only 10 ms of CPU per request.
 
 ### Manual deploy with Wrangler
 
@@ -93,8 +94,13 @@ npm install
 npx wrangler login
 ```
 
-1. Open `wrangler.jsonc` and set `ORIGIN_URL` to your app's public URL, the same as
-   **Settings → Base URL** in the app (for example `https://stremio.example.com`, no trailing slash).
+1. Store your app's public URL, the same as **Settings → Base URL** in the app (for example
+   `https://stremio.example.com`, no trailing slash):
+
+   ```bash
+   npx wrangler secret put ORIGIN_URL
+   ```
+
 2. Make a shared secret and store it in Cloudflare (it never goes in the repo):
 
    ```bash
@@ -134,6 +140,7 @@ Click the **Deploy to Cloudflare** button again and give the Worker another name
 
 ```bash
 npx wrangler deploy --name tsw-alice
+npx wrangler secret put ORIGIN_URL --name tsw-alice
 npx wrangler secret put SHARED_SECRET --name tsw-alice
 ```
 
@@ -144,8 +151,8 @@ and secret. The app sends that Worker only that user's own bots.
 
 | Name | Where | What |
 |---|---|---|
-| `ORIGIN_URL` | `wrangler.jsonc` vars | Your app's public URL |
-| `SHARED_SECRET` | `wrangler secret put` | Same value as **Shared Secret** in the app |
+| `ORIGIN_URL` | `wrangler secret put` (or the setup page) | Your app's public URL |
+| `SHARED_SECRET` | `wrangler secret put` (or the setup page) | Same value as **Shared Secret** in the app |
 | `LOG_LEVEL` | `wrangler.jsonc` vars | Telegram client logs: 0 off, 1 errors, 2 warnings (default), 3 info, 4 debug |
 
 ## Troubleshooting
@@ -154,6 +161,7 @@ and secret. The app sends that Worker only that user's own bots.
 - **502 "Could not load config from the app":** the Worker can't reach `ORIGIN_URL`, or the app rejected the signature (check the secret). The app must be reachable from the internet.
 - **503 "Telegram login failed":** check `npx wrangler tail`. A `FLOOD_WAIT` means Telegram wants the bot to wait before logging in again.
 - **404 after trying several bots:** none of the tried bots can read the message. Make sure every bot is an admin in the channel.
+- **500 "Worker is not configured":** `ORIGIN_URL` or `SHARED_SECRET` is missing; set them under **Settings → Variables and Secrets** or with `wrangler secret put`.
 - **Stream stops after a while on the Free plan:** that is the 10 ms CPU limit; see "Cost and the CPU limit".
 
 ## Develop and test
