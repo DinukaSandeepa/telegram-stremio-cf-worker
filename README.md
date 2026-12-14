@@ -1,5 +1,7 @@
 # Telegram-Stremio Cloudflare streaming Worker
 
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DinukaSandeepa/telegram-stremio-cf-worker)
+
 Your own version of the optional **Cloudflare streaming** Worker for
 [Telegram-Stremio](https://github.com/weebzone/Telegram-Stremio). Video bytes are pulled from
 Telegram by Cloudflare and sent straight to Stremio / Nuvio, while your app only serves catalogs,
@@ -53,7 +55,36 @@ Pricing sources: [Workers pricing](https://developers.cloudflare.com/workers/pla
 
 ## Deploy
 
-You need Node.js 20+ and a Cloudflare account on the Workers Paid plan.
+You need a Cloudflare account on the **Workers Paid plan** (see above). Pick one of the two ways.
+
+### One-click deploy (easiest)
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DinukaSandeepa/telegram-stremio-cf-worker)
+
+1. Click the button and sign in to Cloudflare. Cloudflare copies this repo into your own GitHub or
+   GitLab account and sets up automatic builds, so later pushes to your copy redeploy the Worker.
+2. On the setup page fill in:
+   - **ORIGIN_URL:** your app's public URL, the same as **Settings → Base URL** in the app (no trailing slash).
+   - **SHARED_SECRET:** a long random value, for example from `openssl rand -hex 32` (or any password
+     generator). Keep it for the next step.
+   - **LOG_LEVEL:** leave at `2`.
+
+   The two Durable Objects (`BOT`, `CONFIG`) are created for you.
+3. Click **Create and deploy**. When it finishes, the dashboard shows the Worker URL, like
+   `https://telegram-stremio-cf-worker.<you>.workers.dev`. Opening it shows
+   "Telegram-Stremio Cloudflare streaming Worker is running".
+4. Connect the app as in step 4 of the manual deploy below.
+
+To change `ORIGIN_URL` or `LOG_LEVEL` later, edit `wrangler.jsonc` in your copy of the repo and push
+(a value changed only in the dashboard is replaced on the next build). Change the secret under
+**Workers & Pages → your Worker → Settings → Variables and Secrets**.
+
+If the build fails with an error about `cpu_ms` / CPU limits, your account is on the Free plan:
+upgrade to Workers Paid (streams can't play on Free anyway).
+
+### Manual deploy with Wrangler
+
+You need Node.js 20+.
 
 ```bash
 git clone https://github.com/DinukaSandeepa/telegram-stremio-cf-worker
@@ -98,7 +129,8 @@ npx wrangler login
 
 ### A Worker for one user (users' own bots)
 
-Deploy another copy under a different name, with its own secret, still pointing at **your** app:
+Click the **Deploy to Cloudflare** button again and give the Worker another name (for example
+`tsw-alice`) and its own secret, still pointing at **your** app. Or with Wrangler:
 
 ```bash
 npx wrangler deploy --name tsw-alice

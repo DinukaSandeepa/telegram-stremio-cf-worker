@@ -21,5 +21,24 @@
     "@cloudflare/workers-types": "^4.20251201.0",
     "typescript": "^5.6.0",
     "wrangler": "^4.50.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ORIGIN_URL": {
+        "description": "Your Telegram-Stremio app's public URL, the same as **Settings → Base URL** in the app (for example `https://stremio.example.com`, no trailing slash)."
+      },
+      "SHARED_SECRET": {
+        "description": "A long random string shared with the app. Generate one with `openssl rand -hex 32` and enter the same value in the app under **Settings → Cloudflare Streaming → Shared Secret**."
+      },
+      "LOG_LEVEL": {
+        "description": "Telegram client logs: `0` off, `1` errors, `2` warnings (default), `3` info, `4` debug."
+      },
+      "BOT": {
+        "description": "Durable Object that keeps one logged-in Telegram connection per bot. Created automatically."
+      },
+      "CONFIG": {
+        "description": "Durable Object that holds the config loaded from your app. Created automatically."
+      }
+    }
   }
 }
