@@ -1,0 +1,3 @@
+# Secrets for this Worker. The "Deploy to Cloudflare" button asks for each one during setup.
+# For local development, copy this file to .dev.vars (git ignores it) and fill in real values.
+SHARED_SECRET=change-me # same value as Settings -> Cloudflare Streaming -> Shared Secret in the app
