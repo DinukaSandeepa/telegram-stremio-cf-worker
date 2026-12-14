@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "telegram-stremio-cf-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Your app's public URL. The shared secret is NOT set here: run `npx wrangler secret put SHARED_SECRET`
+  "vars": {
+    "ORIGIN_URL": "https://your-telegram-stremio-app.example.com",
+    "LOG_LEVEL": "2"
+  },
+
+  // Decrypting Telegram's MTProto traffic costs about 15 ms of CPU per MB. A long stream needs
+  // far more than the default 30 s, so raise the cap to the maximum (5 minutes). Workers Paid only:
+  // delete this block if you deploy on the Free plan.
+  "limits": { "cpu_ms": 300000 },
+
+  "durable_objects": {
+    "bindings": [
+      { "name": "BOT", "class_name": "BotClient" },
+      { "name": "CONFIG", "class_name": "ConfigStore" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["BotClient", "ConfigStore"] }
+  ],
+  "rules": [
+    { "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true }
+  ]
+}
